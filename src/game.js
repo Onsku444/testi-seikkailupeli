@@ -4,7 +4,7 @@ const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
 // Pelaajan tila: sijainti, koko, nopeus ja väri.
-const player = { x: 304, y: 224, size: 32, speed: 10, color: '#00ffd5' };
+const player = { x: 304, y: 224, size: 32, speed: 10, color: '#00f349' };
 
 // Mitkä näppäimet ovat juuri nyt pohjassa.
 const keys = {};
