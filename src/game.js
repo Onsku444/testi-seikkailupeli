@@ -1,10 +1,10 @@
 // Pelin pääohjelma. Selain ajaa tämän, kun index.html avataan.
-
+import { normalize } from "./vector.js";
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
 // Pelaajan tila: sijainti, koko, nopeus ja väri.
-const player = { x: 304, y: 224, size: 32, speed: 10, color: '#00f349' };
+const player = { x: 304, y: 224, size: 32, speed: 180, color: '#00f349' };
 
 // Mitkä näppäimet ovat juuri nyt pohjassa.
 const keys = {};
@@ -12,15 +12,21 @@ window.addEventListener('keydown', (e) => { keys[e.key] = true; });
 window.addEventListener('keyup', (e) => { keys[e.key] = false; });
 
 // Päivitä pelin tila yhden ruudunpäivityksen verran.
-function update() {
-  if (keys['ArrowLeft']) player.x -= player.speed;
-  if (keys['ArrowRight']) player.x += player.speed;
-  if (keys['ArrowUp']) player.y -= player.speed;
-  if (keys['ArrowDown']) player.y += player.speed;
-  if (keys['s']) player.y += player.speed;
-  if (keys['w']) player.y -= player.speed;
-  if (keys['d']) player.x += player.speed;
-  if (keys['a']) player.x -= player.speed;
+function update(dt) {
+  let dx=0
+  let dy=0
+
+  if (keys['ArrowLeft']) dx-= player.speed
+  if (keys['ArrowRight']) dx+= player.speed
+  if (keys['ArrowUp']) dy-= player.speed
+  if (keys['ArrowDown']) dy+= player.speed
+  if (keys['s']) dy+= player.speed
+  if (keys['w']) dy-= player.speed
+  if (keys['d']) dx+= player.speed
+  if (keys['a']) dx-= player.speed
+  let dir =normalize(dx, dy)
+  player.x+=dir.x*player.speed*dt
+  player.y+=dir.y*player.speed*dt
 }
 
 // Piirrä kaikki ruudulle.
@@ -31,8 +37,12 @@ function draw() {
 }
 
 // Pelisilmukka: päivitä, piirrä ja pyydä selainta kutsumaan uudestaan.
-function loop() {
-  update();
+let lastTime = null
+function loop(time) {
+   if (lastTime === null) lastTime = time;   
+  const dt = (time - lastTime) / 1000;     
+  lastTime = time;
+  update(dt);
   draw();
   requestAnimationFrame(loop);
 }

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <title>Testit</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111; color: #eee; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
+    h2 { font-size: 1rem; margin: 1.5rem 0 0.25rem; }
+    .ok { color: #5fd38d; } .fail { color: #ff6b6b; } .pending { color: #888; }
+    li { margin: 0.15rem 0; } small { color: #bbb; }
+  </style>
+</head>
+<body>
+  <h1>Testit</h1>
+  <div id="out">Ajetaan…</div>
+  <script type="module">
+    import { runAll } from './runner.js';
+    const out = document.getElementById('out');
+    const report = await runAll(import.meta.url);
+    out.textContent = '';
+    const label = { ok: 'läpi', fail: 'virhe', pending: 'odottaa' };
+    for (const entry of report) {
+      const h = document.createElement('h2');
+      h.className = entry.status;
+      h.textContent = entry.title + ' (' + label[entry.status] + ')';
+      out.append(h);
+      const ul = document.createElement('ul');
+      for (const c of entry.cases) {
+        const li = document.createElement('li');
+        li.className = c.ok ? 'ok' : entry.status === 'pending' ? 'pending' : 'fail';
+        li.textContent = c.name;
+        if (!c.ok && entry.status === 'fail') {
+          const s = document.createElement('small');
+          s.textContent = ' ' + c.error;
+          li.append(s);
+        }
+        ul.append(li);
+      }
+      out.append(ul);
+    }
+  </script>
+</body>
+</html>
