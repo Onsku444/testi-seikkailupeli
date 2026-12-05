@@ -1,5 +1,6 @@
 // Pelin pääohjelma. Selain ajaa tämän, kun index.html avataan.
 import { normalize } from "./vector.js";
+import { drawMap } from "./map.js";
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
@@ -32,6 +33,7 @@ function update(dt) {
 // Piirrä kaikki ruudulle.
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawMap(ctx); // kartta ensin, jotta pelaaja piirtyy sen päälle
   ctx.fillStyle = player.color;
   ctx.fillRect(player.x, player.y, player.size, player.size);
 }
