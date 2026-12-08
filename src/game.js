@@ -1,6 +1,9 @@
 // Pelin pääohjelma. Selain ajaa tämän, kun index.html avataan.
 import { normalize } from "./vector.js";
 import { drawMap } from "./map.js";
+import { collides } from "./collision.js";
+import { TILE_SIZE } from "./map.js";
+import { map } from "./map.js";
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 
@@ -16,7 +19,8 @@ window.addEventListener('keyup', (e) => { keys[e.key] = false; });
 function update(dt) {
   let dx=0
   let dy=0
-
+let oldX = player.x;
+let oldY = player.y;
   if (keys['ArrowLeft']) dx-= player.speed
   if (keys['ArrowRight']) dx+= player.speed
   if (keys['ArrowUp']) dy-= player.speed
@@ -27,15 +31,22 @@ function update(dt) {
   if (keys['a']) dx-= player.speed
   let dir =normalize(dx, dy)
   player.x+=dir.x*player.speed*dt
+  if(collides(map, player.x, player.y, player.size, player.size, TILE_SIZE)){
+    player.x = oldX;
+  }
   player.y+=dir.y*player.speed*dt
+  if(collides(map, player.x, player.y, player.size, player.size, TILE_SIZE)){
+    player.y = oldY;
+  }
 }
+
 
 // Piirrä kaikki ruudulle.
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawMap(ctx); // kartta ensin, jotta pelaaja piirtyy sen päälle
   ctx.fillStyle = player.color;
-  ctx.fillRect(player.x, player.y, player.size, player.size);
+   ctx.fillRect(player.x, player.y, player.size, player.size);
 }
 
 // Pelisilmukka: päivitä, piirrä ja pyydä selainta kutsumaan uudestaan.
