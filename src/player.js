@@ -3,8 +3,8 @@ import { collides } from "./collision.js";
 import { TILE_SIZE } from "./map.js";
 import { map } from "./map.js";
 import { keys } from "./keys.js";
-export const player = { x: 304, y: 224, size: 32, speed: 180, color: '#00f349' };
-export function update(dt) {
+export const player = { x: 304, y: 224, size: TILE_SIZE, speed: 180, color: '#00f349' };
+export function updatePlayer(dt) {
   let dx=0
   let dy=0
 let oldX = player.x;

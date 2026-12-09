@@ -1,6 +1,6 @@
 // Pelin pääohjelma. Selain ajaa tämän, kun index.html avataan.
 import { drawMap } from "./map.js";
-import {update} from "./player.js";
+import {updatePlayer} from "./player.js";
 import { player } from "./player.js";
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -18,7 +18,7 @@ function loop(time) {
    if (lastTime === null) lastTime = time;   
   const dt = (time - lastTime) / 1000;     
   lastTime = time;
-  update(dt);
+  updatePlayer(dt);
   draw();
   requestAnimationFrame(loop);
 }
