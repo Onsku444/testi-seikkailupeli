@@ -2,14 +2,15 @@
 import { drawMap } from "./map.js";
 import {updatePlayer} from "./player.js";
 import { player } from "./player.js";
+import { updateSprite, drawSprite } from "./sprite.js";
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false; // pikselit pysyvät terävinä
 // Piirrä kaikki ruudulle.
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawMap(ctx); // kartta ensin, jotta pelaaja piirtyy sen päälle
-  ctx.fillStyle = player.color;
-   ctx.fillRect(player.x, player.y, player.size, player.size);
+  drawSprite(ctx, player);
 }
 
 // Pelisilmukka: päivitä, piirrä ja pyydä selainta kutsumaan uudestaan.
@@ -19,6 +20,7 @@ function loop(time) {
   const dt = (time - lastTime) / 1000;     
   lastTime = time;
   updatePlayer(dt);
+  updateSprite(dt, player);
   draw();
   requestAnimationFrame(loop);
 }
