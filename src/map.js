@@ -1,6 +1,9 @@
 // Pelin kartta. Jokainen luku on yksi 32 × 32 pikselin ruutu.
 // 0 = lattia (niitty), 1 = seinä, 2 = suo
 // Kartta on 40 saraketta × 30 riviä. Haku: map[rivi][sarake].
+import { createTileLayer, drawWaterAnim } from './gfx/tiles.js';
+import { THEMES } from './gfx/themes.js';
+import { STYLE } from './style.js';
 
 export const TILE_SIZE = 32;
 
@@ -37,40 +40,11 @@ export const map = [
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 ];
 
-// Ruututyyppien värit.
-const COLORS = {
-  0: '#9be07a', // lattia: vaaleanvihreä niitty
-  1: '#808080', // seinä: harmaa
-  2: '#2e5e2a', // suo: tummanvihreä
-};
-const SWAMP_WAVE_COLOR = '#1b3b18'; // suon aallot: vielä tummempi vihreä
-
-// Piirtää suon aaltokuvion yhteen ruutuun, jonka vasen yläkulma on (x, y).
-function drawWaves(ctx, x, y) {
-  ctx.strokeStyle = SWAMP_WAVE_COLOR;
-  ctx.lineWidth = 2;
-  // Kaksi aaltoviivaa, kumpikin kahdesta kaaresta.
-  for (const waveY of [y + 11, y + 22]) {
-    ctx.beginPath();
-    ctx.moveTo(x + 4, waveY);
-    ctx.quadraticCurveTo(x + 10, waveY - 4, x + 16, waveY);
-    ctx.quadraticCurveTo(x + 22, waveY + 4, x + 28, waveY);
-    ctx.stroke();
-  }
-}
-
-// Piirtää koko kartan: käy läpi jokaisen rivin ja sen jokaisen sarakkeen.
+// Piirtää kartan. Koko kartta maalataan kerran muistiin (layer), ja siitä kopioidaan kuva joka ruudunpäivityksellä.
+let layer = null;
 export function drawMap(ctx) {
-  for (let row = 0; row < map.length; row++) {
-    for (let col = 0; col < map[row].length; col++) {
-      const tile = map[row][col];
-      const x = col * TILE_SIZE;
-      const y = row * TILE_SIZE;
-
-      ctx.fillStyle = COLORS[tile];
-      ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
-
-      if (tile === 2) drawWaves(ctx, x, y);
-    }
-  }
+  const theme = THEMES[STYLE];
+  if (!layer) layer = createTileLayer(map, TILE_SIZE, theme);
+  ctx.drawImage(layer, 0, 0);
+  drawWaterAnim(ctx, map, TILE_SIZE, theme, performance.now() / 1000);
 }

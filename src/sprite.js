@@ -1,4 +1,4 @@
-// Sankarin sprite-arkki ja kävelyanimaatio (luukku 9, Onnin speksin mukaan).
+// Sankarin sprite-arkki ja kävelyanimaatio (luukku 9, onsku444:n speksin mukaan).
 // Arkki: assets/sankari.png, 2 saraketta x 4 riviä, yksi kuva 32 x 32 px.
 
 const FRAME_SIZE = 32;   // yhden kuvan koko arkissa (px)
