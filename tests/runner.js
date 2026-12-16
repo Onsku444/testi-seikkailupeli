@@ -1,6 +1,6 @@
 // Pieni testiajuri. Toimii sekä selaimessa (tests/index.html) että Nodessa (node tests/run.mjs).
 
-export const TEST_FILES = ['04-vector.test.js', '06-collision.test.js', '10-camera.test.js'];
+export const TEST_FILES = ['04-vector.test.js', '06-collision.test.js', '10-camera.test.js', '13-map.test.js', '15-cave.test.js', '17-path.test.js', '19-rules.test.js', '20-save.test.js'];
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg || 'ehto ei toteutunut');

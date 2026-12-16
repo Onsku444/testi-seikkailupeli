@@ -4,6 +4,11 @@ import { drawMap, map, TILE_SIZE } from "./map.js"
 import {updatePlayer} from "./player.js";
 import { player } from "./player.js";
 import { updateSprite, drawSprite } from "./sprite.js";
+import { torches, glows } from "./props.js";
+import { THEMES } from "./gfx/themes.js";
+import { STYLE } from "./style.js";
+import { drawProps } from "./gfx/props.js";
+const theme = THEMES[STYLE]
 const WORLD_W = map[0].length*TILE_SIZE
 const WORLD_H = map.length*TILE_SIZE
 const canvas = document.getElementById('game');
@@ -16,6 +21,7 @@ function draw() {
   ctx.save();
   ctx.translate(Math.round(-cam.x), Math.round(-cam.y))
   drawMap(ctx); // kartta ensin, jotta pelaaja piirtyy sen päälle
+  drawProps(ctx, {torches, glows}, theme, TILE_SIZE, performance.now() / 1000)
   drawSprite(ctx, player);
   ctx.restore();
 }

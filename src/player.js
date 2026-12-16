@@ -1,9 +1,9 @@
 import { normalize } from "./vector.js"; 
 import { collides } from "./collision.js";
 import { TILE_SIZE } from "./map.js";
-import { map } from "./map.js";
+import { map, START } from "./map.js";
 import { keys } from "./keys.js";
-export const player = { x: 304, y: 224, size: 22, speed: 180, color: '#00f349' };
+export const player = { x: START.col*TILE_SIZE+5, y: START.row*TILE_SIZE+5, size: 22, speed: 180, color: '#00f349' };
 export function updatePlayer(dt) {
   let dx=0
   let dy=0

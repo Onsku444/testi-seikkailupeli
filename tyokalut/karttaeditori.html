@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Karttaeditori</title>
+<style>
+  body { margin: 0; background: #12131c; color: #e8e6f0; font: 14px system-ui, sans-serif; padding: 16px; }
+  h1 { font-size: 18px; margin: 0 0 4px; } p { margin: 4px 0 10px; color: #a9a7bd; max-width: 70ch; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  button { background: #1f2133; color: #e8e6f0; border: 2px solid #33364f; border-radius: 4px; padding: 6px 10px; cursor: pointer; font: inherit; }
+  button[aria-pressed="true"] { border-color: #ffd23f; color: #ffd23f; }
+  canvas { border: 2px solid #33364f; cursor: crosshair; max-width: 100%; touch-action: none; }
+  textarea { width: 100%; height: 160px; background: #0b0c14; color: #cfe; border: 1px solid #33364f; font: 12px ui-monospace, Consolas, monospace; box-sizing: border-box; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } @media (max-width: 800px) { .cols { grid-template-columns: 1fr; } }
+  #info { color: #ffd23f; min-width: 16ch; } #warn { color: #ff8a8a; white-space: pre-line; margin: 6px 0; }
+  #warn.ok { color: #7be08f; }
+</style>
+</head>
+<body>
+<h1>Karttaeditori</h1>
+<p>Valitse työkalu ja maalaa hiirellä. Editori ei tallenna mitään itse: kun olet valmis, kopioi alla olevat tekstit tiedostoihin <b>src/map.js</b> ja <b>src/props.js</b>.</p>
+<div class="row" id="tools"></div>
+<div class="row"><span id="info">sarake -, rivi -</span></div>
+<canvas id="cv"></canvas>
+<div id="warn"></div>
+<div class="cols">
+  <div><div class="row"><b>src/map.js</b>: korvaa kartta ja START näillä <button id="copyMap">Kopioi</button></div><textarea id="outMap" readonly></textarea></div>
+  <div><div class="row"><b>src/props.js</b>: koko tiedoston sisältö <button id="copyProps">Kopioi</button></div><textarea id="outProps" readonly></textarea></div>
+</div>
+<script type="module">
+import * as M from '../src/map.js';
+let P = {};
+try { P = await import('../src/props.js'); } catch (e) { /* props.js tehdään vasta tämän editorin avulla */ }
+
+const map = M.map.map(row => row.slice());
+let start = M.START ? { ...M.START } : { col: 1, row: 1 };
+let torches = (P.torches || []).map(p => p.slice()), glows = (P.glows || []).map(p => p.slice());
+const C = 20, H = map.length, W = map[0].length;
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+cv.width = W * C; cv.height = H * C;
+const COLORS = { 0: '#3f6b46', 1: '#8a8799', 2: '#1f5a70', 3: '#000000' };
+const TOOLS = [['0', 'Lattia'], ['1', 'Seinä'], ['2', 'Vesi'], ['3', 'Luolan suuaukko'], ['s', 'Soihtu'], ['h', 'Hehku'], ['a', 'Aloituspaikka']];
+let tool = '1', down = false;
+const toolsEl = document.getElementById('tools');
+for (const [k, name] of TOOLS) {
+  const b = document.createElement('button'); b.textContent = k.toUpperCase() + ' ' + name; b.dataset.k = k;
+  b.onclick = () => setTool(k); toolsEl.append(b);
+}
+function setTool(k) { tool = k; for (const b of toolsEl.children) b.setAttribute('aria-pressed', b.dataset.k === k); }
+window.addEventListener('keydown', e => { const k = e.key.toLowerCase(); if (TOOLS.some(t => t[0] === k)) setTool(k); });
+setTool('1');
+
+const at = (c, r) => (r < 0 || r >= H || c < 0 || c >= W) ? 1 : map[r][c];
+const toggle = (list, c, r) => { const i = list.findIndex(p => p[0] === c && p[1] === r); if (i >= 0) list.splice(i, 1); else list.push([c, r]); };
+function cell(e) { const b = cv.getBoundingClientRect(); return [Math.floor((e.clientX - b.left) / b.width * W), Math.floor((e.clientY - b.top) / b.height * H)]; }
+function apply(e, first) {
+  const [c, r] = cell(e); if (c < 0 || r < 0 || c >= W || r >= H) return;
+  if ('0123'.includes(tool)) map[r][c] = Number(tool);
+  else if (first && tool === 's') toggle(torches, c, r);
+  else if (first && tool === 'h') toggle(glows, c, r);
+  else if (first && tool === 'a') start = { col: c, row: r };
+  render();
+}
+cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture(e.pointerId); apply(e, true); });
+cv.addEventListener('pointermove', e => { const [c, r] = cell(e); document.getElementById('info').textContent = `sarake ${c}, rivi ${r}`; if (down) apply(e, false); });
+window.addEventListener('pointerup', () => { down = false; });
+
+function problems() {
+  const out = [];
+  let border = 0; for (let c = 0; c < W; c++) { if (map[0][c] !== 1) border++; if (map[H - 1][c] !== 1) border++; }
+  for (let r = 1; r < H - 1; r++) { if (map[r][0] !== 1) border++; if (map[r][W - 1] !== 1) border++; }
+  if (border) out.push(`Reunoilla on ${border} ruutua, jotka eivät ole seinää.`);
+  const gates = map.flat().filter(t => t === 3).length; if (gates !== 1) out.push(`Luolan suuaukkoja pitää olla tasan 1, nyt ${gates}.`);
+  if (at(start.col, start.row) !== 0) out.push('Aloituspaikka ei ole lattialla.');
+  for (const [c, r] of torches) if (at(c, r) !== 1 || at(c, r + 1) === 1) out.push(`Soihtu [${c}, ${r}] pitää olla seinässä, jonka alapuolella on lattiaa.`);
+  for (const [c, r] of glows) if (at(c, r) !== 0) out.push(`Hehku [${c}, ${r}] pitää olla lattialla.`);
+  return out;
+}
+function render() {
+  for (let r = 0; r < H; r++) for (let c = 0; c < W; c++) { g.fillStyle = COLORS[map[r][c]] || '#f0f'; g.fillRect(c * C, r * C, C, C);
+    if (map[r][c] === 1 && at(c, r + 1) !== 1) { g.fillStyle = '#5d5a6d'; g.fillRect(c * C, r * C + C / 2, C, C / 2); }
+    if (map[r][c] === 3) { g.fillStyle = '#7dffc0'; g.fillRect(c * C + 6, r * C + 6, C - 12, C - 12); } }
+  g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 1; g.beginPath();
+  for (let c = 0; c <= W; c++) { g.moveTo(c * C + 0.5, 0); g.lineTo(c * C + 0.5, H * C); } for (let r = 0; r <= H; r++) { g.moveTo(0, r * C + 0.5); g.lineTo(W * C, r * C + 0.5); } g.stroke();
+  for (const [c, r] of torches) { g.fillStyle = '#ff9a3c'; g.fillRect(c * C + 6, r * C + 4, 8, 12); g.fillStyle = '#fff2b0'; g.fillRect(c * C + 8, r * C + 7, 4, 5); }
+  for (const [c, r] of glows) { g.fillStyle = '#7dffc0'; g.beginPath(); g.arc(c * C + C / 2, r * C + C / 2, 5, 0, 7); g.fill(); }
+  g.fillStyle = '#ffd23f'; g.fillRect(start.col * C + 5, start.row * C + 3, 10, 14); g.fillStyle = '#12131c'; g.fillRect(start.col * C + 7, start.row * C + 7, 6, 3);
+  const pr = problems(), w = document.getElementById('warn');
+  w.textContent = pr.length ? pr.join('\n') : 'Kaikki tarkistukset kunnossa.'; w.className = pr.length ? '' : 'ok';
+  document.getElementById('outMap').value = 'export const map = [\n' + map.map(row => '  [' + row.join(', ') + '],').join('\n') + '\n];\n\n'
+    + `// Pelaajan aloitusruutu.\nexport const START = { col: ${start.col}, row: ${start.row} };\n`;
+  const fmt = l => '[' + l.map(p => `[${p[0]}, ${p[1]}]`).join(', ') + ']';
+  document.getElementById('outProps').value = '// Koristeiden paikat muodossa [sarake, rivi]. Tehty karttaeditorilla.\n'
+    + `export const torches = ${fmt(torches)};\nexport const glows = ${fmt(glows)};\n`;
+}
+async function copy(id, btn) {
+  const ta = document.getElementById(id); ta.select();
+  try { await navigator.clipboard.writeText(ta.value); btn.textContent = 'Kopioitu'; } catch (e) { btn.textContent = 'Paina Ctrl+C'; }
+  setTimeout(() => { btn.textContent = 'Kopioi'; }, 1500);
+}
+document.getElementById('copyMap').onclick = e => copy('outMap', e.target);
+document.getElementById('copyProps').onclick = e => copy('outProps', e.target);
+render();
+</script>
+</body>
+</html>
