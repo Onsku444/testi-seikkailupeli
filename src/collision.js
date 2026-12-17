@@ -5,7 +5,7 @@ export function isWall(map, col, row){
     else{
 }                     
     let tile = map[row][col]
-    if(tile === 1){
+    if(tile === 1 ||tile === 4){
         return(true)
     }
     else{

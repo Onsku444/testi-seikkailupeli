@@ -45,6 +45,8 @@ export const START = { col: 1, row: 1 };
 
 // Piirtää kartan. Koko kartta maalataan kerran muistiin (layer), ja siitä kopioidaan kuva joka ruudunpäivityksellä.
 let layer = null;
+// Kutsu tätä aina, kun kartan sisältö muuttuu: kuva maalataan silloin uudestaan.
+export function mapChanged() { layer = null; }
 export function drawMap(ctx) {
   const theme = THEMES[STYLE];
   if (!layer) layer = createTileLayer(map, TILE_SIZE, theme);

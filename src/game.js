@@ -6,9 +6,10 @@ import { player } from "./player.js";
 import { updateSprite, drawSprite } from "./sprite.js";
 import { torches, glows } from "./props.js";
 import { THEMES } from "./gfx/themes.js";
-import { STYLE, LIGHT } from "./style.js";
+import { STYLE, LIGHT, CAVE } from "./style.js";
 import { drawProps, propLights } from "./gfx/props.js";
 import { createLighting } from "./gfx/light.js";
+import {useGate} from "./level.js"
 const theme = THEMES[STYLE]
 const WORLD_W = map[0].length*TILE_SIZE
 const WORLD_H = map.length*TILE_SIZE
@@ -48,6 +49,11 @@ function loop(time) {
   const dt = (time - lastTime) / 1000;     
   lastTime = time;
   updatePlayer(dt);
+  let playerMiddleX = Math.floor((player.x + player.size/2)/TILE_SIZE)
+  let playerMiddleY =Math.floor((player.y + player.size/2)/TILE_SIZE)
+  if (map[playerMiddleY][playerMiddleX]===3 ){
+    useGate(player, CAVE.siemen, CAVE)
+  }
   updateSprite(dt, player);
   draw();
   requestAnimationFrame(loop);
