@@ -6,24 +6,39 @@ import { player } from "./player.js";
 import { updateSprite, drawSprite } from "./sprite.js";
 import { torches, glows } from "./props.js";
 import { THEMES } from "./gfx/themes.js";
-import { STYLE } from "./style.js";
-import { drawProps } from "./gfx/props.js";
+import { STYLE, LIGHT } from "./style.js";
+import { drawProps, propLights } from "./gfx/props.js";
+import { createLighting } from "./gfx/light.js";
 const theme = THEMES[STYLE]
 const WORLD_W = map[0].length*TILE_SIZE
 const WORLD_H = map.length*TILE_SIZE
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
 ctx.imageSmoothingEnabled = false; // pikselit pysyvät terävinä
+const lighting = createLighting(canvas.width, canvas.height);
 // Piirrä kaikki ruudulle.
+let oldCamX = 0
+let oldCamY = 0
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   let cam = cameraPosition(player.x + player.size/2, player.y + player.size/2, canvas.width, canvas.height, WORLD_W, WORLD_H)
+  oldCamX = (cam.x - oldCamX)/10 + oldCamX
+    oldCamY = (cam.y - oldCamY)/10 + oldCamY
   ctx.save();
-  ctx.translate(Math.round(-cam.x), Math.round(-cam.y))
+  ctx.translate(Math.round(-oldCamX), Math.round(-oldCamY))
   drawMap(ctx); // kartta ensin, jotta pelaaja piirtyy sen päälle
   drawProps(ctx, {torches, glows}, theme, TILE_SIZE, performance.now() / 1000)
   drawSprite(ctx, player);
   ctx.restore();
+
+  // Valot: pelaajan oma valo ja koristeiden valot. Maailman koordinaatit muutetaan ruudun koordinaateiksi.
+  const time = performance.now() / 1000;
+  const camX = Math.round(oldCamX), camY = Math.round(oldCamY);
+  const lights = [{ x: player.x + player.size / 2 - camX, y: player.y - camY, r: LIGHT.pelaaja, a: 0.97, color: [90, 200, 255], tint: 0.1 }];
+  for (const l of propLights({ torches, glows }, theme, TILE_SIZE, time, LIGHT)) {
+    lights.push({ ...l, x: l.x - camX, y: l.y - camY });
+  }
+  lighting.render(ctx, lights, [...theme.ambient, LIGHT.pimeys]);
 }
 
 // Pelisilmukka: päivitä, piirrä ja pyydä selainta kutsumaan uudestaan.
