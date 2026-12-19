@@ -10,6 +10,14 @@ import { STYLE, LIGHT, CAVE } from "./style.js";
 import { drawProps, propLights } from "./gfx/props.js";
 import { createLighting } from "./gfx/light.js";
 import {useGate} from "./level.js"
+import { updateWorld, drawWorld, worldLights, drawOverlay } from "./gfx/world.js";
+import  "./gfx/fx.js"
+import  "./gfx/hud.js"
+import "./enemies.js"
+
+
+
+
 const theme = THEMES[STYLE]
 const WORLD_W = map[0].length*TILE_SIZE
 const WORLD_H = map.length*TILE_SIZE
@@ -29,6 +37,7 @@ function draw() {
   ctx.translate(Math.round(-oldCamX), Math.round(-oldCamY))
   drawMap(ctx); // kartta ensin, jotta pelaaja piirtyy sen päälle
   drawProps(ctx, {torches, glows}, theme, TILE_SIZE, performance.now() / 1000)
+  drawWorld(ctx, player);
   drawSprite(ctx, player);
   ctx.restore();
 
@@ -39,21 +48,29 @@ function draw() {
   for (const l of propLights({ torches, glows }, theme, TILE_SIZE, time, LIGHT)) {
     lights.push({ ...l, x: l.x - camX, y: l.y - camY });
   }
+  for (const l of worldLights(player)) {
+    lights.push({ ...l, x: l.x - camX, y: l.y - camY });
+  }
   lighting.render(ctx, lights, [...theme.ambient, LIGHT.pimeys]);
+  drawOverlay(ctx, player, camX, camY);
 }
 
 // Pelisilmukka: päivitä, piirrä ja pyydä selainta kutsumaan uudestaan.
 let lastTime = null
 function loop(time) {
    if (lastTime === null) lastTime = time;   
-  const dt = (time - lastTime) / 1000;     
+  let dt = (time - lastTime) / 1000;     
   lastTime = time;
+  if (dt > 0.05){
+    dt = 0.05
+  }
   updatePlayer(dt);
   let playerMiddleX = Math.floor((player.x + player.size/2)/TILE_SIZE)
   let playerMiddleY =Math.floor((player.y + player.size/2)/TILE_SIZE)
   if (map[playerMiddleY][playerMiddleX]===3 ){
     useGate(player, CAVE.siemen, CAVE)
   }
+  updateWorld(dt, player);
   updateSprite(dt, player);
   draw();
   requestAnimationFrame(loop);
