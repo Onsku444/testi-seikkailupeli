@@ -1,4 +1,4 @@
 # testi-seikkailupeli
 
-seikkailupeli peli, jossa liikutaan nuolilla tai wsda:lla
+seikkailupeli peli, jossa liikutaan hajonneella avaruusasemalla nuolilla tai wsda:lla ja välilyönnistä lyödään. Asemalla on sisäänkäynti uuteen kerrokseen
 https://onsku444.github.io/testi-seikkailupeli/ 
