@@ -13,6 +13,7 @@ import { updateWorld, drawWorld, worldLights, drawOverlay } from "./gfx/world.js
 import  "./gfx/fx.js";
 import  "./gfx/hud.js";
 import "./enemies.js";
+import "./items.js";
 
 
 

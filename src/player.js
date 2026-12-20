@@ -17,11 +17,17 @@ let oldY = player.y;
   if (keys['d']) dx+= player.speed
   if (keys['a']) dx-= player.speed
   let dir =normalize(dx, dy)
-  player.x+=dir.x*player.speed*dt
+  let playerFootX = Math.floor((player.x + player.size/2)/TILE_SIZE)
+  let playerFootY = Math.floor((player.y + player.size)/TILE_SIZE)
+  let speed = player.speed
+  if (map[playerFootY][playerFootX] === 2){
+    speed = speed*0.5
+  }
+  player.x+=dir.x*speed*dt
   if(collides(map, player.x, player.y, player.size, player.size, TILE_SIZE)){
     player.x = oldX;
   }
-  player.y+=dir.y*player.speed*dt
+  player.y+=dir.y*speed*dt
   if(collides(map, player.x, player.y, player.size, player.size, TILE_SIZE)){
     player.y = oldY;
   }
