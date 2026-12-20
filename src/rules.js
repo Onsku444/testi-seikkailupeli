@@ -1,5 +1,4 @@
 // Pelin säännöt. Nämä funktiot ovat pelin tekijän omia: grafiikka kysyy niiltä, mitä tapahtuu.
-import { player } from "./player.js";
 import { normalize, length } from "./vector.js";
 import { pathDir } from "./path.js";
 // SÄÄNTÖ 1: vihollisen liike. Palauttaa nopeuden { x, y } pikseleinä sekunnissa.
