@@ -3,6 +3,7 @@ import { normalize, length } from "./vector.js";
 import { pathDir } from "./path.js";
 // SÄÄNTÖ 1: vihollisen liike. Palauttaa nopeuden { x, y } pikseleinä sekunnissa.
 // enemy.x ja enemy.y ovat vihollisen paikka, player.x ja player.y pelaajan.
+const ENEMY_SPEED = 120;
 export function enemyStep(enemy, player, dt) {
     let Ydistance = player.y -  enemy.y
     let Xdistance = player.x - enemy.x
@@ -12,8 +13,8 @@ export function enemyStep(enemy, player, dt) {
 }
 let route = pathDir(enemy)
 if (route !== null){
-return {x: route.x * 120, y: route.y*120}
+return {x: route.x * ENEMY_SPEED, y: route.y*ENEMY_SPEED}
 }
 let direction = normalize(Xdistance, Ydistance)
-return{x: direction.x * 120, y: direction.y*120 }
+return{x: direction.x * ENEMY_SPEED, y: direction.y*ENEMY_SPEED }
 }
