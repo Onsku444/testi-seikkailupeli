@@ -14,8 +14,8 @@ import  "./gfx/fx.js";
 import  "./gfx/hud.js";
 import "./enemies.js";
 import "./items.js";
-
-
+import {getState, applyState} from "./state.js"
+import { toSave, fromSave } from "./save.js";
 
 
 const theme = THEMES[STYLE]
@@ -57,6 +57,7 @@ function draw() {
 
 // Pelisilmukka: päivitä, piirrä ja pyydä selainta kutsumaan uudestaan.
 let lastTime = null
+let timer = 0
 function loop(time) {
    if (lastTime === null) lastTime = time;   
   let dt = (time - lastTime) / 1000;     
@@ -64,6 +65,12 @@ function loop(time) {
   if (dt > 0.05){
     dt = 0.05
   }
+    timer += dt
+  if(timer >= 5){
+    timer = 0
+  let tallenna =  toSave(getState(player))
+  localStorage.setItem("peli", tallenna)
+  } 
   updatePlayer(dt);
   let playerMiddleX = Math.floor((player.x + player.size/2)/TILE_SIZE)
   let playerMiddleY =Math.floor((player.y + player.size/2)/TILE_SIZE)
@@ -75,5 +82,9 @@ function loop(time) {
   draw();
   requestAnimationFrame(loop);
 }
-
+let game = localStorage.getItem("peli")
+let tallennus = fromSave(game)
+if (tallennus !== null){
+  applyState(player, tallennus)
+}
 requestAnimationFrame(loop);
