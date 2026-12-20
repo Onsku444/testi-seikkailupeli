@@ -1,19 +1,18 @@
 // Pelin pääohjelma. Selain ajaa tämän, kun index.html avataan.
 import { cameraPosition } from "./camera.js";
 import { drawMap, map, TILE_SIZE } from "./map.js"
-import {updatePlayer} from "./player.js";
-import { player } from "./player.js";
+import {updatePlayer, player} from "./player.js";
 import { updateSprite, drawSprite } from "./sprite.js";
-import { torches, glows } from "./props.js";
 import { THEMES } from "./gfx/themes.js";
 import { STYLE, LIGHT, CAVE } from "./style.js";
-import { drawProps, propLights } from "./gfx/props.js";
+import { torches, glows } from "./props.js";
+import { drawProps, propLights} from "./gfx/props.js";
 import { createLighting } from "./gfx/light.js";
-import {useGate} from "./level.js"
+import {useGate} from "./level.js";
 import { updateWorld, drawWorld, worldLights, drawOverlay } from "./gfx/world.js";
-import  "./gfx/fx.js"
-import  "./gfx/hud.js"
-import "./enemies.js"
+import  "./gfx/fx.js";
+import  "./gfx/hud.js";
+import "./enemies.js";
 
 
 
