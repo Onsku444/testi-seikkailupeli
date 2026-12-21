@@ -14,6 +14,7 @@ import  "./gfx/fx.js";
 import  "./gfx/hud.js";
 import "./enemies.js";
 import "./items.js";
+import "./boss.js"
 import {getState, applyState} from "./state.js"
 import { toSave, fromSave } from "./save.js";
 

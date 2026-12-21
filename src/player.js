@@ -35,6 +35,6 @@ let oldY = player.y;
       player.attack -= dt
     }
     if (keys[" "] && player.attack <= 0){
-player.attack = 0.25
+player.attack = 0.5
     }
 }

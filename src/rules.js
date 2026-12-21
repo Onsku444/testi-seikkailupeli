@@ -34,3 +34,17 @@ export function canOpenDoor(inv) {
   }
   return false
 }
+
+// SÄÄNTÖ 4: pomon vaihe 1–3 sen mukaan, paljonko elämää on jäljellä. Vaihe 2 on 35 % nopeampi, vaihe 3 70 %.
+export function bossPhase(hp, maxHp) {
+  if (hp <= 4)
+  {
+    return 3
+  }
+  else if (hp <= 8){
+    return 2
+  }
+  else{
+  return 1
+  }
+}
