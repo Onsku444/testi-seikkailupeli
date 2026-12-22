@@ -14,7 +14,9 @@ import  "./gfx/fx.js";
 import  "./gfx/hud.js";
 import "./enemies.js";
 import "./items.js";
+import "./gfx/sound.js"
 import "./boss.js"
+import { screen, drawScreen } from "./gfx/screens.js";
 import {getState, applyState} from "./state.js"
 import { toSave, fromSave } from "./save.js";
 
@@ -54,6 +56,7 @@ function draw() {
   }
   lighting.render(ctx, lights, [...theme.ambient, LIGHT.pimeys]);
   drawOverlay(ctx, player, camX, camY);
+  drawScreen(ctx); // alkuruutu ja voittoruutu pelin päälle
 }
 
 // Pelisilmukka: päivitä, piirrä ja pyydä selainta kutsumaan uudestaan.
@@ -68,10 +71,12 @@ function loop(time) {
   }
     timer += dt
   if(timer >= 5){
-    timer = 0
+    timer =  0
+    if (screen.state === "play"){
   let tallenna =  toSave(getState(player))
-  localStorage.setItem("peli", tallenna)
+  localStorage.setItem("peli", tallenna)}
   } 
+   if (screen.state === "play"){
   updatePlayer(dt);
   let playerMiddleX = Math.floor((player.x + player.size/2)/TILE_SIZE)
   let playerMiddleY =Math.floor((player.y + player.size/2)/TILE_SIZE)
@@ -79,13 +84,17 @@ function loop(time) {
     useGate(player, CAVE.siemen, CAVE)
   }
   updateWorld(dt, player);
-  updateSprite(dt, player);
+  updateSprite(dt, player);}
   draw();
   requestAnimationFrame(loop);
 }
 let game = localStorage.getItem("peli")
 let tallennus = fromSave(game)
-if (tallennus !== null){
-  applyState(player, tallennus)
+// Alkuruutu kutsuu tätä, kun pelaaja valitsee: mode on 'new' (uusi peli) tai 'continue' (jatka).
+screen.hasSave = tallennus !== null
+screen.onStart = (mode) => {
+  if (mode === 'continue' && tallennus !== null){
+    applyState(player, tallennus)
+  }
 }
 requestAnimationFrame(loop);

@@ -9,3 +9,7 @@ export const CAVE = { siemen: 42, tiheys: 0.45, kierrokset: 4, vesi: 0.15 };
 // Pomo. hyokkaykset: 'ryntays', 'keha', 'apurit'. arvo: true = hyökkäys arvotaan listasta, false = listan järjestyksessä.
 // nimiAika: montako sekuntia nimi näkyy, kun pomo herää.
 export const BOSS = { nimi: 'CB-240', hp: 15, nopeus: 160, tauko: 4, hyokkaykset: ['ryntays', 'keha', 'apurit'], arvo: true, nimiAika: 2.5 };
+
+// Pelin nimi ja äänten korkeudet hertseinä. paalla: false hiljentää kaiken.
+export const NAME = 'Space droids adventure';
+export const AANET = { paalla: true, isku: 150, osuma: 200, kerays: 1000, avain: 1000, ovi: 350, vahinko: 220, portti: 300, voitto: 1100 };
