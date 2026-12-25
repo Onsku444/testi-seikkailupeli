@@ -4,7 +4,7 @@ import { progress, syncItems } from './items.js';
 import { CAVE } from './style.js';
 
 export function getState(player) {
-  return { versio: 1, taso: level.name, x: Math.round(player.x), y: Math.round(player.y), hp: player.hp,
+  return { versio: 1, taso: level.name, x: Math.floor(player.x), y: Math.floor(player.y), hp: player.hp,
     kristallit: [...progress.crystals], avain: progress.key, ovi: progress.doorOpen, pomo: progress.bossDead };
 }
 export function applyState(player, s) {
