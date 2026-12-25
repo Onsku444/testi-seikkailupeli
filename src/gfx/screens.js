@@ -36,6 +36,8 @@ export function drawScreen(ctx, dt = 1 / 60) {
     ctx.save(); ctx.translate(W / 2 - 33, H * 0.6 - 44 + Math.sin(t * 2) * 3); ctx.scale(3, 3); drawSprite(ctx, { x: 0, y: 0, size: 22 }); ctx.restore();
     const name = String(NAME || 'Nimetön peli').toUpperCase(), size = Math.max(22, Math.min(54, Math.floor(W * 1.15 / Math.max(8, name.length))));
     text(ctx, name, W / 2, H * 0.24, size, rgba(th.torch, 1));
+    text(ctx, 'MOVE WITH WASD OR ARROWS', W / 2, H * 0.70, 14, '#ffffff');
+    text(ctx, 'ATTACK WITH SPACE', W / 2, H * 0.745, 14, '#ffffff');
     if (Math.floor(t * 2) % 2) text(ctx, 'ENTER: UUSI PELI', W / 2, H * 0.82, 16, '#ffffff');
     if (screen.hasSave) text(ctx, 'J: JATKA TALLENNUKSESTA', W / 2, H * 0.89, 14, rgba(th.crystal, 1));
   } else if (screen.state === 'won') {

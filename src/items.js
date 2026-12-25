@@ -41,7 +41,7 @@ addSystem({
       if (isNear(px, py, dc.x, dc.y, 40)) {
         if (canOpenDoor({ crystals: progress.crystals.length, total: d.crystals.length, key: progress.key })) {
           progress.doorOpen = true; map[d.door.row][d.door.col] = 0; mapChanged(); world.hud.key = false; emit('door', dc);
-        } else if (hintT <= 0) { hintT = 2.5; emit('note', { text: progress.key ? 'Ovi ei aukea vielä' : 'Ovi on lukossa', seconds: 2 }); }
+        } else if (hintT <= 0) { hintT = 2.5; emit('note', { text: progress.key ? 'Ovi on lukossa, etsi kaikki kristallit' : 'Ovi on lukossa, etsi avain', seconds: 2 }); }
       }
     }
   },

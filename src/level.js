@@ -42,4 +42,5 @@ export function useGate(player, seed, opts) {
   lastGate = world.time;
   if (level.name === 'alku') enterCave(player, seed, opts); else enterHome(player);
 }
-export function respawn(player) { if (level.data) place(player, level.data.start.col, level.data.start.row); else place(player, START.col, START.row); }
+// Kuoleman jälkeen pelaaja palaa portaiden viereen, joten tauko alkaa silloinkin.
+export function respawn(player) { lastGate = world.time; if (level.data) place(player, level.data.start.col, level.data.start.row); else place(player, START.col, START.row); }
