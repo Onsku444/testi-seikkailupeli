@@ -13,3 +13,6 @@ export const BOSS = { nimi: 'CB-240', hp: 15, nopeus: 160, tauko: 4, hyokkaykset
 // Pelin nimi ja äänten korkeudet hertseinä. paalla: false hiljentää kaiken.
 export const NAME = 'Space droids adventure';
 export const AANET = { paalla: true, isku: 150, osuma: 200, kerays: 1000, avain: 1000, ovi: 350, vahinko: 220, portti: 300, voitto: 1100 };
+
+// Portaat. tauko: montako sekuntia portaat ovat pois käytöstä sen jälkeen, kun niistä on kuljettu.
+export const PORTAAT = { tauko: 2 };

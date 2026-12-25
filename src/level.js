@@ -3,7 +3,8 @@
 import { map, START, TILE_SIZE, mapChanged } from './map.js';
 import { torches, glows } from './props.js';
 import { generateCave } from './cave.js';
-import { emit } from './gfx/world.js';
+import { emit, world } from './gfx/world.js';
+import { PORTAAT } from './style.js';
 
 export const level = { name: 'alku', seed: 0, data: null };
 const listeners = [];
@@ -34,6 +35,11 @@ export function enterHome(player, silent = false) {
     for (const [dc, dr] of [[0, 1], [-1, 0], [1, 0], [0, -1]]) if (map[r + dr] && map[r + dr][c + dc] === 0) { spot = { col: c + dc, row: r + dr }; break; }
   place(player, spot.col, spot.row); changed(silent);
 }
-// Suuaukko vie alueelta luolaan ja luolasta takaisin.
-export function useGate(player, seed, opts) { if (level.name === 'alku') enterCave(player, seed, opts); else enterHome(player); }
+// Suuaukko vie alueelta luolaan ja luolasta takaisin. Käytön jälkeen se on hetken pois päältä (PORTAAT.tauko, style.js).
+let lastGate = -Infinity;
+export function useGate(player, seed, opts) {
+  if (world.time - lastGate < PORTAAT.tauko) return;
+  lastGate = world.time;
+  if (level.name === 'alku') enterCave(player, seed, opts); else enterHome(player);
+}
 export function respawn(player) { if (level.data) place(player, level.data.start.col, level.data.start.row); else place(player, START.col, START.row); }
