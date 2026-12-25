@@ -8,10 +8,10 @@ export function updatePlayer(dt) {
   let dy=0
 let oldX = player.x;
 let oldY = player.y;
-  if (keys['ArrowLeft']) dx-= player.speed
-  if (keys['ArrowRight']) dx+= player.speed
-  if (keys['ArrowUp']) dy-= player.speed
-  if (keys['ArrowDown']) dy+= player.speed
+  if (keys['ArrowLeft'.toLowerCase()]) dx-= player.speed
+  if (keys['ArrowRight'.toLowerCase()]) dx+= player.speed
+  if (keys['ArrowUp'.toLowerCase()]) dy-= player.speed
+  if (keys['ArrowDown'.toLowerCase()]) dy+= player.speed
   if (keys['s']) dy+= player.speed
   if (keys['w']) dy-= player.speed
   if (keys['d']) dx+= player.speed
